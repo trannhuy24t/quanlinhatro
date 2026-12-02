@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Minio;
 using Minio.DataModel.Args;
-using Minio.Exceptions;
 using ShopAPI.Interfaces;
 
 namespace ShopAPI.Services
@@ -13,6 +12,7 @@ namespace ShopAPI.Services
         private readonly IMinioClient _minioClient;
         private readonly string _bucketName;
         private readonly string _endpoint;
+        private readonly string? _publicUrl;
         private readonly bool _withSsl;
         private readonly ILogger<MinioStorageService> _logger;
         private bool _bucketInitialized = false;
@@ -26,10 +26,16 @@ namespace ShopAPI.Services
             var secretKey = configuration["Minio:SecretKey"] ?? "password123";
             _bucketName = configuration["Minio:BucketName"] ?? "boarding-house";
             _withSsl = bool.TryParse(configuration["Minio:WithSSL"], out var ssl) && ssl;
+            _publicUrl = configuration["Minio:PublicUrl"]?.TrimEnd('/');
 
             var clientBuilder = new MinioClient()
                 .WithEndpoint(_endpoint)
                 .WithCredentials(accessKey, secretKey);
+
+            if (!string.IsNullOrWhiteSpace(configuration["Minio:Region"]))
+            {
+                clientBuilder = clientBuilder.WithRegion(configuration["Minio:Region"]);
+            }
 
             if (_withSsl)
             {
@@ -37,6 +43,17 @@ namespace ShopAPI.Services
             }
 
             _minioClient = clientBuilder.Build();
+        }
+
+        private string BuildPublicFileUrl(string objectName)
+        {
+            if (!string.IsNullOrWhiteSpace(_publicUrl))
+            {
+                return $"{_publicUrl}/{_bucketName}/{objectName}";
+            }
+
+            var scheme = _withSsl ? "https" : "http";
+            return $"{scheme}://{_endpoint}/{_bucketName}/{objectName}";
         }
 
         private async Task EnsureBucketExistsAsync()
@@ -48,6 +65,13 @@ namespace ShopAPI.Services
             {
                 if (_bucketInitialized) return;
 
+                // Nếu đã cấu hình PublicUrl (dùng cloud như Supabase), bỏ qua bước tự tạo bucket/policy
+                if (!string.IsNullOrWhiteSpace(_publicUrl))
+                {
+                    _bucketInitialized = true;
+                    return;
+                }
+
                 var existsArgs = new BucketExistsArgs().WithBucket(_bucketName);
                 bool found = await _minioClient.BucketExistsAsync(existsArgs);
                 if (!found)
@@ -55,7 +79,6 @@ namespace ShopAPI.Services
                     _logger.LogInformation("Bucket '{BucketName}' chưa tồn tại. Đang tạo mới trên MinIO...", _bucketName);
                     await _minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName));
 
-                    // Cấu hình chính sách cho phép đọc ảnh/video công khai qua đường dẫn HTTP
                     string policyJson = $@"{{
                         ""Version"": ""2012-10-17"",
                         ""Statement"": [
@@ -111,16 +134,15 @@ namespace ShopAPI.Services
 
                 await _minioClient.PutObjectAsync(putArgs);
 
-                var scheme = _withSsl ? "https" : "http";
-                var fileUrl = $"{scheme}://{_endpoint}/{_bucketName}/{objectName}";
-                _logger.LogInformation("Đã upload file thành công lên MinIO: {FileUrl}", fileUrl);
+                var fileUrl = BuildPublicFileUrl(objectName);
+                _logger.LogInformation("Đã upload file thành công: {FileUrl}", fileUrl);
 
                 return fileUrl;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Lỗi khi upload file lên MinIO ({Endpoint}/{BucketName}): {Message}", _endpoint, _bucketName, ex.Message);
-                throw new InvalidOperationException($"Không thể kết nối hoặc tải file lên MinIO ({_endpoint}). Vui lòng kiểm tra dịch vụ MinIO đã khởi động chưa. Chi tiết: {ex.Message}", ex);
+                _logger.LogError(ex, "Lỗi khi upload file ({Endpoint}/{BucketName}): {Message}", _endpoint, _bucketName, ex.Message);
+                throw new InvalidOperationException($"Không thể tải file lên kho lưu trữ ({_endpoint}). Chi tiết: {ex.Message}", ex);
             }
         }
 
@@ -170,16 +192,15 @@ namespace ShopAPI.Services
 
                 await _minioClient.PutObjectAsync(putArgs);
 
-                var scheme = _withSsl ? "https" : "http";
-                var fileUrl = $"{scheme}://{_endpoint}/{_bucketName}/{objectName}";
-                _logger.LogInformation("Đã upload chữ ký số lên MinIO: {FileUrl}", fileUrl);
+                var fileUrl = BuildPublicFileUrl(objectName);
+                _logger.LogInformation("Đã upload chữ ký số thành công: {FileUrl}", fileUrl);
 
                 return fileUrl;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Lỗi khi upload base64 lên MinIO ({Endpoint}/{BucketName}): {Message}", _endpoint, _bucketName, ex.Message);
-                throw new InvalidOperationException($"Không thể tải chữ ký số lên MinIO. Chi tiết: {ex.Message}", ex);
+                _logger.LogError(ex, "Lỗi khi upload base64 ({Endpoint}/{BucketName}): {Message}", _endpoint, _bucketName, ex.Message);
+                throw new InvalidOperationException($"Không thể tải chữ ký số lên kho lưu trữ. Chi tiết: {ex.Message}", ex);
             }
         }
 
@@ -189,31 +210,27 @@ namespace ShopAPI.Services
 
             try
             {
-                // Nếu là file lưu cục bộ cũ (bắt đầu bằng /images/ hoặc /videos/)
                 if (fileUrl.StartsWith("/"))
                 {
                     var localPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
                     if (File.Exists(localPath))
                     {
                         File.Delete(localPath);
-                        _logger.LogInformation("Đã xóa file cục bộ: {Path}", localPath);
                     }
                     return;
                 }
 
-                // Nếu là URL MinIO
                 if (Uri.TryCreate(fileUrl, UriKind.Absolute, out var uri))
                 {
-                    var path = uri.AbsolutePath.TrimStart('/');
-                    // Loại bỏ tên bucket ở đầu đường dẫn nếu có
-                    var prefix = _bucketName + "/";
-                    var objectName = path.StartsWith(prefix) ? path.Substring(prefix.Length) : path;
+                    var marker = "/" + _bucketName + "/";
+                    var idx = uri.AbsolutePath.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                    var objectName = idx >= 0
+                        ? uri.AbsolutePath.Substring(idx + marker.Length)
+                        : uri.AbsolutePath.TrimStart('/');
 
                     await _minioClient.RemoveObjectAsync(new RemoveObjectArgs()
                         .WithBucket(_bucketName)
                         .WithObject(objectName));
-
-                    _logger.LogInformation("Đã xóa object '{ObjectName}' khỏi MinIO bucket '{BucketName}'", objectName, _bucketName);
                 }
             }
             catch (Exception ex)
@@ -223,4 +240,3 @@ namespace ShopAPI.Services
         }
     }
 }
-
