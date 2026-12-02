@@ -56,12 +56,24 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options 
 });
 
 
-// CORS — Cho phép cả localhost và IP mạng LAN (đáp ứng khi test trên điện thoại)
+// CORS — Cho phép Frontend production (Vercel), local dev và các origin cấu hình trong appsettings
+var configuredCorsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+var allowedCorsOrigins = configuredCorsOrigins
+    .Concat(new[]
+    {
+        "https://shopgiaynhuy.vercel.app",
+        "http://localhost:5173",
+        "http://localhost:3000"
+    })
+    .Where(origin => !string.IsNullOrWhiteSpace(origin))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactApp", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(allowedCorsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
