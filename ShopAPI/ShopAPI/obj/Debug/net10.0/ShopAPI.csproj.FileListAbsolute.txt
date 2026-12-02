@@ -210,3 +210,6 @@ C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\System.IO.Hashing.dll
 C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\System.Reactive.dll
 C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\BouncyCastle.Crypto.dll
 C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\WebPush.dll
+C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\AWSSDK.Core.dll
+C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\AWSSDK.Extensions.Numerics.dll
+C:\hoc_reactjs\ShopAPI\ShopAPI\bin\Debug\net10.0\AWSSDK.S3.dll

@@ -8,6 +8,7 @@
     ".NETCoreApp,Version=v10.0": {
       "ShopAPI/1.0.0": {
         "dependencies": {
+          "AWSSDK.S3": "4.1.3.1",
           "BCrypt.Net-Next": "4.2.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.9",
           "Microsoft.EntityFrameworkCore.Design": "10.0.9",
@@ -21,6 +22,37 @@
         },
         "runtime": {
           "ShopAPI.dll": {}
+        }
+      },
+      "AWSSDK.Core/4.1.1.3": {
+        "dependencies": {
+          "AWSSDK.Extensions.Numerics": "4.1.0",
+          "System.IO.Hashing": "11.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/AWSSDK.Core.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.1.1.3"
+          }
+        }
+      },
+      "AWSSDK.Extensions.Numerics/4.1.0": {
+        "runtime": {
+          "lib/net10.0/AWSSDK.Extensions.Numerics.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.1.0.0"
+          }
+        }
+      },
+      "AWSSDK.S3/4.1.3.1": {
+        "dependencies": {
+          "AWSSDK.Core": "4.1.1.3"
+        },
+        "runtime": {
+          "lib/net10.0/AWSSDK.S3.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.1.3.1"
+          }
         }
       },
       "Azure.Core/1.47.1": {
@@ -655,7 +687,7 @@
       "Minio/7.0.0": {
         "dependencies": {
           "CommunityToolkit.HighPerformance": "8.4.0",
-          "System.IO.Hashing": "9.0.4",
+          "System.IO.Hashing": "11.0.0",
           "System.Reactive": "6.0.1"
         },
         "runtime": {
@@ -935,11 +967,11 @@
           }
         }
       },
-      "System.IO.Hashing/9.0.4": {
+      "System.IO.Hashing/11.0.0": {
         "runtime": {
-          "lib/net9.0/System.IO.Hashing.dll": {
-            "assemblyVersion": "9.0.0.4",
-            "fileVersion": "9.0.425.16305"
+          "lib/net10.0/System.IO.Hashing.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.26.53018"
           }
         }
       },
@@ -985,6 +1017,27 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "AWSSDK.Core/4.1.1.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3RoXkLV9Fa9We4ZgafbWoBGhYGEeB9XJUWN7Nr0jTgQoJMhI6aIdv1QPZJ849/kl+udW/yiuRjSiA5VrU+S7bw==",
+      "path": "awssdk.core/4.1.1.3",
+      "hashPath": "awssdk.core.4.1.1.3.nupkg.sha512"
+    },
+    "AWSSDK.Extensions.Numerics/4.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-hhoiXT1aUyVgIiQbQoqG3L1EEneqXDh2GKyH5izUlO6Rzi9GAAi8S6mlLiVwow23+EGg77zHjdmUi+ia3RSUTg==",
+      "path": "awssdk.extensions.numerics/4.1.0",
+      "hashPath": "awssdk.extensions.numerics.4.1.0.nupkg.sha512"
+    },
+    "AWSSDK.S3/4.1.3.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-m+F7Sn4lR+MYAX36ezax5IVcjDHAIzlOIncMHqXo1rfLxq+Zt8O7Y2WVGGd6eo71LCeJR/JZiwIr7fGlMe7zFQ==",
+      "path": "awssdk.s3/4.1.3.1",
+      "hashPath": "awssdk.s3.4.1.3.1.nupkg.sha512"
     },
     "Azure.Core/1.47.1": {
       "type": "package",
@@ -1406,12 +1459,12 @@
       "path": "system.identitymodel.tokens.jwt/8.0.1",
       "hashPath": "system.identitymodel.tokens.jwt.8.0.1.nupkg.sha512"
     },
-    "System.IO.Hashing/9.0.4": {
+    "System.IO.Hashing/11.0.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-WogPvgAFqQORFD8Iyha6RZ+/1QB3dsWRWxbwi8/HHVgiGQ8z0oMWpwe8Kk3Ti+Roe+P6a3sBg+WwBfEsyziZKg==",
-      "path": "system.io.hashing/9.0.4",
-      "hashPath": "system.io.hashing.9.0.4.nupkg.sha512"
+      "sha512": "sha512-U+Bv2qCYt6eONi+arSP0QIp4uTO6os6uceBsqiAwruZ+Wo2HrRhO/0tj38M9URJtS+4DhAtT3ka2TGNFYsnhyQ==",
+      "path": "system.io.hashing/11.0.0",
+      "hashPath": "system.io.hashing.11.0.0.nupkg.sha512"
     },
     "System.Memory.Data/8.0.1": {
       "type": "package",
