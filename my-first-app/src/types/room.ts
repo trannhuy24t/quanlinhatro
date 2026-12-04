@@ -25,6 +25,7 @@ export interface RoomDto {
   imageUrl?: string | null;
   image?: string | null;
   images?: string[];
+  showOnHome: boolean;
   createdAt: string;
   media: RoomMediaDto[];
   currentOccupants: number | null;
@@ -40,6 +41,7 @@ export interface CreateRoomPayload {
   amenities?: string | null;
   description?: string | null;
   imageUrl?: string | null;
+  showOnHome?: boolean;
 }
 
 export interface UpdateRoomPayload {
@@ -52,6 +54,7 @@ export interface UpdateRoomPayload {
   amenities?: string | null;
   description?: string | null;
   imageUrl?: string | null;
+  showOnHome?: boolean;
 }
 
 export interface UpdateRoomStatusPayload {

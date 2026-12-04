@@ -74,6 +74,7 @@ namespace ShopAPI.Services
                 Amenities = dto.Amenities,
                 Description = dto.Description,
                 ImageUrl = dto.ImageUrl,
+                ShowOnHome = dto.ShowOnHome,
                 Status = RoomStatus.Trong,
                 CreatedAt = DateTime.UtcNow
             };
@@ -100,6 +101,7 @@ namespace ShopAPI.Services
             room.Amenities = dto.Amenities;
             room.Description = dto.Description;
             room.ImageUrl = dto.ImageUrl;
+            room.ShowOnHome = dto.ShowOnHome;
 
             _roomRepository.Update(room);
 
@@ -124,6 +126,23 @@ namespace ShopAPI.Services
             _roomRepository.Update(room);
 
             _activityLogService.Log(null, "UpdateRoomStatus", "Room", room.Id, $"Status = {dto.Status}");
+
+            return true;
+        }
+
+        public bool UpdateShowOnHome(int id, bool showOnHome)
+        {
+            var room = _roomRepository.GetById(id);
+
+            if (room == null)
+            {
+                return false;
+            }
+
+            room.ShowOnHome = showOnHome;
+            _roomRepository.Update(room);
+
+            _activityLogService.Log(null, "UpdateRoomShowOnHome", "Room", room.Id, $"ShowOnHome = {showOnHome}");
 
             return true;
         }
@@ -260,6 +279,7 @@ namespace ShopAPI.Services
                 ImageUrl = room.ImageUrl,
                 Image = room.ImageUrl ?? room.Media.FirstOrDefault(m => m.Type == "Image")?.Url,
                 Images = room.Media.Where(m => m.Type == "Image").OrderBy(m => m.SortOrder).Select(m => m.Url).ToList(),
+                ShowOnHome = room.ShowOnHome,
                 CreatedAt = room.CreatedAt,
                 Media = room.Media.OrderBy(m => m.SortOrder).Select(MapMediaToDto).ToList(),
                 CurrentOccupants = activeContract == null ? null : activeContract.NumberOfOccupants

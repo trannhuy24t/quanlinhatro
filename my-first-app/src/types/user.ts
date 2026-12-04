@@ -7,6 +7,7 @@ export interface UserDto {
   role: Role;
   phoneNumber?: string | null;
   telegramChatId?: string | null;
+  avatarUrl?: string | null;
   createdAt: string;
 }
 

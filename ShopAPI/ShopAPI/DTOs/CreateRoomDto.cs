@@ -33,5 +33,7 @@ namespace ShopAPI.DTOs
 
         [MaxLength(500)]
         public string? ImageUrl { get; set; }
+
+        public bool ShowOnHome { get; set; } = false;
     }
 }

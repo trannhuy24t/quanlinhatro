@@ -14,6 +14,7 @@ const formatPrice = (price: number) => {
 
 const HomePage = () => {
   const [rooms, setRooms] = useState<RoomDto[]>([]);
+  const [ownerPhone, setOwnerPhone] = useState('0988.123.456');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showContactModal, setShowContactModal] = useState(false);
@@ -24,16 +25,18 @@ const HomePage = () => {
         setLoading(true);
         setError('');
         const res = await getAvailableRooms();
+        const foundPhone = (res.data || []).find((r) => r.ownerPhone)?.ownerPhone;
+        if (foundPhone) setOwnerPhone(foundPhone);
         // Chỉ phòng chưa bị thuê mới được hiện; phòng nào mới thêm nhất sẽ được ưu tiên đề xuất lên đầu
         const availableRooms = (res.data || [])
-          .filter((r) => r.status !== 'DaThue')
+          .filter((r) => r.status !== 'DaThue' && r.showOnHome)
           .sort((a, b) => {
             const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
             const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
             if (timeB !== timeA) return timeB - timeA;
             return b.id - a.id;
           });
-        setRooms(availableRooms.slice(0, 4));
+        setRooms(availableRooms);
       } catch (err) {
         setError(getApiErrorMessage(err, 'Không tải được danh sách phòng.'));
       } finally {
@@ -216,7 +219,7 @@ const HomePage = () => {
       </section>
       {showContactModal && (
         <ContactModal
-          phone={rooms.find((r) => r.ownerPhone)?.ownerPhone || '0988.123.456'}
+          phone={ownerPhone}
           title="Liên hệ chủ trọ & Ban quản lý"
           subtitle="Hỗ trợ tư vấn thuê phòng, thủ tục hợp đồng và xem phòng trực tiếp"
           onClose={() => setShowContactModal(false)}

@@ -10,7 +10,7 @@ const StatusBadge = ({ entity, value }: StatusBadgeProps) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded border ${className}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${className}`}
     >
       {label}
     </span>

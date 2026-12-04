@@ -113,7 +113,8 @@ namespace ShopAPI.Controllers
                 ServiceFee = dto.ServiceFee,
                 Amenities = dto.Amenities,
                 Description = dto.Description,
-                ImageUrl = primaryImageUrl
+                ImageUrl = primaryImageUrl,
+                ShowOnHome = dto.ShowOnHome
             });
 
             if (mediaItems.Count > 0)
@@ -168,7 +169,8 @@ namespace ShopAPI.Controllers
                 ServiceFee = dto.ServiceFee,
                 Amenities = dto.Amenities,
                 Description = dto.Description,
-                ImageUrl = imageUrl
+                ImageUrl = imageUrl,
+                ShowOnHome = dto.ShowOnHome
             });
 
             if (!result)
@@ -319,6 +321,25 @@ namespace ShopAPI.Controllers
             }
 
             return Ok(new { message = "Cập nhật trạng thái phòng thành công." });
+        }
+
+        // Admin đánh dấu sao hiển thị / ẩn phòng trên trang chủ
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id}/home-visibility")]
+        public IActionResult UpdateHomeVisibility(int id, UpdateRoomHomeVisibilityDto dto)
+        {
+            var result = _roomService.UpdateShowOnHome(id, dto.ShowOnHome);
+
+            if (!result)
+            {
+                return NotFound(new { message = "Không tìm thấy phòng." });
+            }
+
+            return Ok(new
+            {
+                message = dto.ShowOnHome ? "Đã chọn hiển thị phòng trên trang chủ." : "Đã bỏ hiển thị phòng khỏi trang chủ.",
+                showOnHome = dto.ShowOnHome
+            });
         }
 
         [Authorize(Roles = "Admin")]

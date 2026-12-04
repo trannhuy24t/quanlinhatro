@@ -243,6 +243,43 @@ using (var scope = app.Services.CreateScope())
         Log.Warning(ex, "Could not automatically ensure Users.TelegramChatId column.");
     }
 
+    // Đảm bảo cột AvatarUrl tồn tại trong bảng Users
+    try
+    {
+        context.Database.ExecuteSqlRaw(@"
+            IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Users' AND COLUMN_NAME = 'AvatarUrl')
+            BEGIN
+                ALTER TABLE Users ADD AvatarUrl NVARCHAR(500) NULL;
+            END
+        ");
+    }
+    catch (Exception ex)
+    {
+        Log.Warning(ex, "Could not automatically ensure Users.AvatarUrl column.");
+    }
+
+    // Đảm bảo cột ShowOnHome tồn tại trong bảng Rooms (lần đầu khởi tạo gắn 4 phòng trống mới nhất lên trang chủ)
+    try
+    {
+        context.Database.ExecuteSqlRaw(@"
+            IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Rooms' AND COLUMN_NAME = 'ShowOnHome')
+            BEGIN
+                ALTER TABLE Rooms ADD ShowOnHome BIT NOT NULL CONSTRAINT DF_Rooms_ShowOnHome DEFAULT 0;
+                EXEC(N'
+                    UPDATE Rooms
+                    SET ShowOnHome = 1
+                    WHERE Id IN (
+                        SELECT TOP 4 Id FROM Rooms WHERE Status <> ''DaThue'' ORDER BY CreatedAt DESC, Id DESC
+                    );
+                ');
+            END
+        ");
+    }
+    catch (Exception ex)
+    {
+        Log.Warning(ex, "Could not automatically ensure Rooms.ShowOnHome column.");
+    }
+
     var defaults = new (string Key, string Value, string Description)[]
     {
         ("BankBin", builder.Configuration["VietQr:BankBin"] ?? "", "Mã BIN ngân hàng nhận thanh toán (VietQR)"),

@@ -172,6 +172,18 @@ namespace ShopAPI.Services
             return MapToDto(user);
         }
 
+        public (UserDto? User, string? OldAvatarUrl) UpdateAvatar(int userId, string? avatarUrl)
+        {
+            var user = _context.Users.Find(userId);
+            if (user == null) return (null, null);
+
+            var oldAvatarUrl = user.AvatarUrl;
+            user.AvatarUrl = string.IsNullOrWhiteSpace(avatarUrl) ? null : avatarUrl.Trim();
+            _context.SaveChanges();
+
+            return (MapToDto(user), oldAvatarUrl);
+        }
+
         private static UserDto MapToDto(User user)
         {
             return new UserDto
@@ -182,6 +194,7 @@ namespace ShopAPI.Services
                 Role = user.Role,
                 PhoneNumber = user.PhoneNumber,
                 TelegramChatId = user.TelegramChatId,
+                AvatarUrl = user.AvatarUrl,
                 CreatedAt = user.CreatedAt
             };
         }

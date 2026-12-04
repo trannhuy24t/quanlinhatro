@@ -44,3 +44,17 @@ export const updateUser = (id: number, data: UpdateUserPayload) => {
 export const updateProfile = (data: UpdateProfilePayload) => {
     return api.put<UserDto>("/User/profile", data);
 };
+
+// Mọi user đã đăng nhập — tải lên ảnh đại diện
+export const uploadAvatar = (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post<UserDto>("/User/avatar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+};
+
+// Mọi user đã đăng nhập — xóa ảnh đại diện
+export const removeAvatar = () => {
+    return api.delete<UserDto>("/User/avatar");
+};

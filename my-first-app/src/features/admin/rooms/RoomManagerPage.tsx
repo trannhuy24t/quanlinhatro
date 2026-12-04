@@ -5,6 +5,7 @@ import {
   createRoomWithImage,
   updateRoomWithImage,
   updateRoomStatus,
+  updateRoomHomeVisibility,
   deleteRoom,
   addRoomMedia,
   removeRoomMedia,
@@ -61,6 +62,7 @@ interface RoomFormData {
   amenityQuantities?: Record<string, number>;
   otherAmenities: string;
   description: string;
+  showOnHome: boolean;
 }
 
 const emptyFormData: RoomFormData = {
@@ -80,6 +82,7 @@ const emptyFormData: RoomFormData = {
   },
   otherAmenities: '',
   description: '',
+  showOnHome: false,
 };
 
 const formatPrice = (price: number) => {
@@ -104,13 +107,15 @@ const RoomManagerPage = () => {
   const [filterBuildingId, setFilterBuildingId] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterRoomType, setFilterRoomType] = useState<string>('all');
+  const [filterHome, setFilterHome] = useState<'all' | 'featured' | 'hidden'>('all');
+  const [togglingHomeId, setTogglingHomeId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterBuildingId, filterStatus, filterRoomType, searchTerm]);
+  }, [filterBuildingId, filterStatus, filterRoomType, filterHome, searchTerm]);
 
   // Modal thêm/sửa (Admin)
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -173,6 +178,20 @@ const RoomManagerPage = () => {
       setRooms((prev) => prev.map((r) => (r.id === room.id ? { ...r, status } : r)));
     } catch (err) {
       alert(getApiErrorMessage(err, 'Không thể đổi trạng thái phòng này.'));
+    }
+  };
+
+  const handleToggleShowOnHome = async (room: RoomDto) => {
+    if (!isAdmin || togglingHomeId === room.id) return;
+    const nextValue = !room.showOnHome;
+    try {
+      setTogglingHomeId(room.id);
+      await updateRoomHomeVisibility(room.id, nextValue);
+      setRooms((prev) => prev.map((r) => (r.id === room.id ? { ...r, showOnHome: nextValue } : r)));
+    } catch (err) {
+      alert(getApiErrorMessage(err, 'Không thể cập nhật trạng thái hiển thị trang chủ.'));
+    } finally {
+      setTogglingHomeId(null);
     }
   };
 
@@ -250,6 +269,7 @@ const RoomManagerPage = () => {
       amenityQuantities,
       otherAmenities: otherAmenitiesList.join(', '),
       description: room.description || '',
+      showOnHome: Boolean(room.showOnHome),
     });
     setIsModalOpen(true);
   };
@@ -375,6 +395,7 @@ const RoomManagerPage = () => {
           serviceFee: serviceFeeNum,
           amenities: allAmenities || null,
           description: formData.description || null,
+          showOnHome: formData.showOnHome,
           image: imageFile,
           files: selectedFiles.length > 0 ? selectedFiles : undefined,
         });
@@ -388,6 +409,7 @@ const RoomManagerPage = () => {
           serviceFee: serviceFeeNum,
           amenities: allAmenities || null,
           description: formData.description || null,
+          showOnHome: formData.showOnHome,
           image: selectedFiles[0] || imageFile,
           files: selectedFiles.length > 0 ? selectedFiles : (imageFile ? [imageFile] : undefined),
         });
@@ -402,6 +424,7 @@ const RoomManagerPage = () => {
           amenities: allAmenities || null,
           description: formData.description || null,
           imageUrl: null,
+          showOnHome: formData.showOnHome,
         });
       }
 
@@ -475,6 +498,17 @@ const RoomManagerPage = () => {
             {ROOM_TYPE_OPTIONS.filter((t) => t !== 'Khác (tự nhập)').map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
+          </select>
+
+          {/* Lọc hiển thị trên trang chủ */}
+          <select
+            value={filterHome}
+            onChange={(e) => setFilterHome(e.target.value as 'all' | 'featured' | 'hidden')}
+            className="bg-slate-950 border border-slate-800 text-slate-300 text-xs font-semibold rounded-xl px-3 py-2.5 outline-none cursor-pointer hover:border-slate-700 transition-colors"
+          >
+            <option value="all">Trang chủ: Tất cả</option>
+            <option value="featured">⭐ Đang hiện trang chủ</option>
+            <option value="hidden">Không hiện trang chủ</option>
           </select>
         </div>
 
@@ -550,6 +584,8 @@ const RoomManagerPage = () => {
             const currentType = r.roomType || 'Phòng đơn';
             if (currentType !== filterRoomType) return false;
           }
+          if (filterHome === 'featured' && !r.showOnHome) return false;
+          if (filterHome === 'hidden' && r.showOnHome) return false;
           if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase().trim();
             const roomNum = (r.roomNumber || '').toLowerCase();
@@ -607,6 +643,7 @@ const RoomManagerPage = () => {
                     <th className="p-5">Giá thuê</th>
                     <th className="p-5">Số người ở</th>
                     <th className="p-5">Trạng thái</th>
+                    <th className="p-5 text-center">Trang chủ</th>
                     {isAdmin && <th className="p-5 text-center">Hành động</th>}
                   </tr>
                 </thead>
@@ -659,6 +696,37 @@ const RoomManagerPage = () => {
                         <div className="mt-1.5">
                           <StatusBadge entity="room" value={room.status} />
                         </div>
+                      </td>
+                      <td className="p-5 text-center">
+                        <button
+                          type="button"
+                          disabled={!isAdmin || togglingHomeId === room.id}
+                          onClick={() => handleToggleShowOnHome(room)}
+                          title={
+                            !isAdmin
+                              ? room.showOnHome
+                                ? 'Phòng đang được chọn hiện ở trang chủ'
+                                : 'Không hiện ở trang chủ'
+                              : room.showOnHome
+                              ? room.status === 'DaThue'
+                                ? 'Đã đánh dấu sao (phòng đang thuê sẽ tự ẩn trên trang chủ cho tới khi trống)'
+                                : 'Đang hiện ở trang chủ — bấm để ẩn'
+                              : 'Chưa hiện ở trang chủ — bấm để đánh dấu sao hiện lên trang chủ'
+                          }
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                            isAdmin ? 'cursor-pointer active:scale-95' : 'cursor-default'
+                          } ${
+                            room.showOnHome
+                              ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 light:bg-amber-100 light:text-amber-800 light:border-amber-300'
+                              : 'bg-slate-950 text-slate-500 border-slate-800 hover:text-amber-400 hover:border-amber-500/30'
+                          } disabled:opacity-60`}
+                        >
+                          <Star
+                            size={14}
+                            className={room.showOnHome ? 'fill-amber-400 text-amber-400 light:fill-amber-600 light:text-amber-600' : ''}
+                          />
+                          <span>{room.showOnHome ? 'Hiện' : 'Ẩn'}</span>
+                        </button>
                       </td>
                       {isAdmin && (
                         <td className="p-5 text-center">
@@ -1173,6 +1241,23 @@ const RoomManagerPage = () => {
                   </p>
                 </div>
               )}
+
+              {/* Tùy chọn hiển thị trên Trang chủ */}
+              <label className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 light:bg-amber-50 light:border-amber-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.showOnHome}
+                  onChange={(e) => setFormData({ ...formData, showOnHome: e.target.checked })}
+                  className="w-4 h-4 rounded accent-amber-500 cursor-pointer"
+                />
+                <Star size={16} className={formData.showOnHome ? 'fill-amber-400 text-amber-400 shrink-0' : 'text-slate-400 shrink-0'} />
+                <div className="text-xs">
+                  <span className="font-bold text-white block">Hiển thị phòng này trên Trang chủ</span>
+                  <span className="text-[11px] text-slate-400">
+                    Đánh dấu sao để phòng xuất hiện ở mục "Phòng trống mới nhất" trên trang chủ (khi còn trống).
+                  </span>
+                </div>
+              </label>
 
               <button
                 type="submit"

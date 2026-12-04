@@ -22,6 +22,7 @@ namespace ShopAPI.DTOs
         public string? Amenities { get; set; }
         public string? Description { get; set; }
         public string? ImageUrl { get; set; }
+        public bool ShowOnHome { get; set; }
     }
 
     public class UpdateRoomStatusDto
@@ -52,6 +53,7 @@ namespace ShopAPI.DTOs
 
         public string? Amenities { get; set; }
         public string? Description { get; set; }
+        public bool ShowOnHome { get; set; } = false;
 
         public IFormFile? Image { get; set; }
         public List<IFormFile>? Files { get; set; }
@@ -73,9 +75,18 @@ namespace ShopAPI.DTOs
 
         public string? Amenities { get; set; }
         public string? Description { get; set; }
+        public bool ShowOnHome { get; set; }
 
         // Bỏ trống nếu không muốn đổi ảnh — giữ nguyên ảnh cũ
         public IFormFile? Image { get; set; }
         public List<IFormFile>? Files { get; set; }
+    }
+
+    public class UpdateRoomHomeVisibilityDto
+    {
+        [Required]
+        public int Id { get; set; }
+
+        public bool ShowOnHome { get; set; }
     }
 }

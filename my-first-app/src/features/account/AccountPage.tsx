@@ -1,15 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
 import { changePassword } from '../../api/auth';
-import { updateProfile } from '../../api/user';
-import { getApiErrorMessage } from '../../api/client';
-import { User, KeyRound, Send, CheckCircle, MessageSquare } from 'lucide-react';
+import { removeAvatar, updateProfile, uploadAvatar } from '../../api/user';
+import { getApiErrorMessage, resolveImageUrl } from '../../api/client';
+import { User, KeyRound, Send, CheckCircle, Camera, Trash2, Loader2 } from 'lucide-react';
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 const AccountPage = () => {
   const { user, updateUser } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? '');
   const [telegramChatId, setTelegramChatId] = useState(user?.telegramChatId ?? '');
+
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
+  const [avatarSuccess, setAvatarSuccess] = useState('');
+  const [avatarImgError, setAvatarImgError] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -22,6 +31,57 @@ const AccountPage = () => {
   const [profileError, setProfileError] = useState('');
   const [profileSuccess, setProfileSuccess] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    setAvatarImgError(false);
+  }, [user?.avatarUrl]);
+
+  const resolvedAvatarUrl = resolveImageUrl(user?.avatarUrl);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setAvatarError('');
+    setAvatarSuccess('');
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setAvatarError('Chỉ chấp nhận định dạng ảnh JPG, PNG, WEBP hoặc GIF.');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError('Ảnh đại diện không được vượt quá 5MB.');
+      return;
+    }
+
+    try {
+      setUploadingAvatar(true);
+      const res = await uploadAvatar(file);
+      updateUser({ avatarUrl: res.data.avatarUrl ?? null });
+      setAvatarImgError(false);
+      setAvatarSuccess('Đã cập nhật ảnh đại diện thành công.');
+    } catch (err) {
+      setAvatarError(getApiErrorMessage(err, 'Không tải lên được ảnh đại diện.'));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setAvatarError('');
+    setAvatarSuccess('');
+    try {
+      setUploadingAvatar(true);
+      await removeAvatar();
+      updateUser({ avatarUrl: null });
+      setAvatarSuccess('Đã xóa ảnh đại diện.');
+    } catch (err) {
+      setAvatarError(getApiErrorMessage(err, 'Không xóa được ảnh đại diện.'));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,18 +150,84 @@ const AccountPage = () => {
       </div>
 
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-6">
-        {/* Avatar placeholder */}
-        <div className="flex items-center gap-4 pb-4 border-b border-slate-800">
-          <div className="w-14 h-14 rounded-full bg-orange-500/20 border border-orange-500/30 flex items-center justify-center">
-            <User size={28} className="text-orange-400" />
+        {/* Ảnh đại diện & Thông tin tóm tắt */}
+        <div className="space-y-3 pb-5 border-b border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 rounded-full bg-orange-500/20 border-2 border-orange-500/30 flex items-center justify-center overflow-hidden">
+                  {resolvedAvatarUrl && !avatarImgError ? (
+                    <img
+                      src={resolvedAvatarUrl}
+                      alt={user?.fullName || 'Avatar'}
+                      onError={() => setAvatarImgError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User size={34} className="text-orange-400" />
+                  )}
+                  {uploadingAvatar && (
+                    <div className="absolute inset-0 bg-black/55 rounded-full flex items-center justify-center">
+                      <Loader2 size={22} className="text-white animate-spin" />
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={uploadingAvatar}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Đổi ảnh đại diện"
+                  className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center shadow-md border-2 border-slate-900 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Camera size={13} />
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+              </div>
+
+              <div>
+                <p className="font-bold text-white text-base">{user?.fullName}</p>
+                <p className="text-xs text-slate-400">{user?.email}</p>
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                  <span className="text-[10px] font-semibold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/20">
+                    {user?.role}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={uploadingAvatar}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-xs font-semibold text-orange-400 hover:text-orange-300 cursor-pointer disabled:opacity-50"
+                  >
+                    {user?.avatarUrl ? 'Đổi ảnh' : 'Tải ảnh đại diện'}
+                  </button>
+                  {user?.avatarUrl && (
+                    <button
+                      type="button"
+                      disabled={uploadingAvatar}
+                      onClick={handleRemoveAvatar}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 size={12} /> Xóa ảnh
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="font-bold text-white">{user?.fullName}</p>
-            <p className="text-xs text-slate-400">{user?.email}</p>
-            <span className="text-[10px] font-semibold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/20 mt-1 inline-block">
-              {user?.role}
-            </span>
-          </div>
+
+          {avatarError && (
+            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl">{avatarError}</p>
+          )}
+          {avatarSuccess && (
+            <p className="flex items-center gap-1.5 text-xs text-green-400 light:text-emerald-700 bg-green-500/10 light:bg-emerald-50 border border-green-500/20 light:border-emerald-200 px-3 py-2 rounded-xl">
+              <CheckCircle size={14} /> {avatarSuccess}
+            </p>
+          )}
         </div>
 
         {/* Form cập nhật thông tin cá nhân & Telegram Chat ID */}

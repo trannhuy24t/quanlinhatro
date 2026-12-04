@@ -33,6 +33,7 @@ export interface CreateRoomWithImagePayload {
     serviceFee?: number;
     amenities?: string | null;
     description?: string | null;
+    showOnHome?: boolean;
     image?: File | null;
     files?: File[] | null;
 }
@@ -48,6 +49,7 @@ export const createRoomWithImage = (data: CreateRoomWithImagePayload) => {
     if (data.serviceFee !== undefined) formData.append("serviceFee", String(data.serviceFee));
     if (data.amenities) formData.append("amenities", data.amenities);
     if (data.description) formData.append("description", data.description);
+    formData.append("showOnHome", String(Boolean(data.showOnHome)));
     if (data.image) formData.append("image", data.image);
     if (data.files && data.files.length > 0) {
         data.files.forEach((f) => formData.append("files", f));
@@ -72,6 +74,7 @@ export interface UpdateRoomWithImagePayload {
     serviceFee?: number;
     amenities?: string | null;
     description?: string | null;
+    showOnHome?: boolean;
     image?: File | null;
     files?: File[] | null;
 }
@@ -87,6 +90,7 @@ export const updateRoomWithImage = (data: UpdateRoomWithImagePayload) => {
     if (data.serviceFee !== undefined) formData.append("serviceFee", String(data.serviceFee));
     if (data.amenities) formData.append("amenities", data.amenities);
     if (data.description) formData.append("description", data.description);
+    formData.append("showOnHome", String(Boolean(data.showOnHome)));
     if (data.image) formData.append("image", data.image);
     if (data.files && data.files.length > 0) {
         data.files.forEach((f) => formData.append("files", f));
@@ -100,6 +104,11 @@ export const updateRoomWithImage = (data: UpdateRoomWithImagePayload) => {
 // Admin, Staff — đổi trạng thái phòng
 export const updateRoomStatus = (data: UpdateRoomStatusPayload) => {
     return api.put<ApiMessageResponse>("/Room/status", data);
+};
+
+// Admin — bật/tắt hiển thị phòng trên trang chủ (đánh dấu sao)
+export const updateRoomHomeVisibility = (id: number, showOnHome: boolean) => {
+    return api.put<{ message: string; showOnHome: boolean }>(`/Room/${id}/home-visibility`, { id, showOnHome });
 };
 
 // Admin — xóa phòng

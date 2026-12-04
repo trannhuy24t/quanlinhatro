@@ -19,5 +19,7 @@ namespace ShopAPI.Interfaces
         bool UpdateRole(int id, UpdateUserRoleDto dto);
 
         UserDto? UpdateProfile(int userId, UpdateProfileDto dto);
+
+        (UserDto? User, string? OldAvatarUrl) UpdateAvatar(int userId, string? avatarUrl);
     }
 }

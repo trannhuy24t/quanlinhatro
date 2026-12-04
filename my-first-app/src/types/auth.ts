@@ -7,4 +7,5 @@ export interface AuthUser {
   role: Role;
   phoneNumber?: string | null;
   telegramChatId?: string | null;
+  avatarUrl?: string | null;
 }

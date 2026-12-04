@@ -11,10 +11,15 @@ namespace ShopAPI.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly IStorageService _storageService;
 
-        public UserController(IUserService userService)
+        private const long MaxAvatarSize = 5 * 1024 * 1024; // 5MB
+        private static readonly string[] AllowedAvatarExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+
+        public UserController(IUserService userService, IStorageService storageService)
         {
             _userService = userService;
+            _storageService = storageService;
         }
 
         [HttpGet]
@@ -91,6 +96,69 @@ namespace ShopAPI.Controllers
                 return NotFound(new { message = "Không tìm thấy người dùng." });
 
             return Ok(result);
+        }
+
+        [HttpPost("avatar")]
+        [Authorize]
+        public async Task<IActionResult> UploadAvatar([FromForm] IFormFile? file)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized();
+
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "Vui lòng chọn ảnh đại diện." });
+
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!AllowedAvatarExtensions.Contains(ext))
+                return BadRequest(new { message = $"Chỉ chấp nhận ảnh: {string.Join(", ", AllowedAvatarExtensions)}" });
+
+            if (file.Length > MaxAvatarSize)
+                return BadRequest(new { message = "Ảnh đại diện không được vượt quá 5MB." });
+
+            string avatarUrl;
+            try
+            {
+                avatarUrl = await _storageService.UploadFileAsync(file, "avatars");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+
+            var (updatedUser, oldAvatarUrl) = _userService.UpdateAvatar(userId, avatarUrl);
+            if (updatedUser == null)
+            {
+                await _storageService.DeleteFileAsync(avatarUrl);
+                return NotFound(new { message = "Không tìm thấy người dùng." });
+            }
+
+            if (!string.IsNullOrWhiteSpace(oldAvatarUrl) && !string.Equals(oldAvatarUrl, avatarUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                await _storageService.DeleteFileAsync(oldAvatarUrl);
+            }
+
+            return Ok(updatedUser);
+        }
+
+        [HttpDelete("avatar")]
+        [Authorize]
+        public async Task<IActionResult> RemoveAvatar()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized();
+
+            var (updatedUser, oldAvatarUrl) = _userService.UpdateAvatar(userId, null);
+            if (updatedUser == null)
+                return NotFound(new { message = "Không tìm thấy người dùng." });
+
+            if (!string.IsNullOrWhiteSpace(oldAvatarUrl))
+            {
+                await _storageService.DeleteFileAsync(oldAvatarUrl);
+            }
+
+            return Ok(updatedUser);
         }
 
         [HttpPut("{id}/role")]

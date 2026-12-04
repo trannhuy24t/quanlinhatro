@@ -130,7 +130,9 @@ namespace ShopAPI.Services
                     user.FullName,
                     user.Email,
                     user.Role,
-                    user.PhoneNumber
+                    user.PhoneNumber,
+                    user.TelegramChatId,
+                    user.AvatarUrl
                 }
             };
         }
@@ -174,7 +176,9 @@ namespace ShopAPI.Services
                     user.FullName,
                     user.Email,
                     user.Role,
-                    user.PhoneNumber
+                    user.PhoneNumber,
+                    user.TelegramChatId,
+                    user.AvatarUrl
                 }
             };
         }

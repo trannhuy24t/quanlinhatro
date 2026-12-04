@@ -178,11 +178,11 @@ const NotificationManagerPage = () => {
               <p className="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-slate-850">
                 {selectedTenant.telegramChatId ? (
                   <>
-                    ✈️ Tin nhắn sẽ được <strong className="text-emerald-400">bắn trực tiếp 1-1</strong> về Telegram cá nhân (Chat ID: <span className="font-mono text-white font-bold">{selectedTenant.telegramChatId}</span>) và <strong className="text-blue-400">đồng thời nhắc đích danh tên {selectedTenant.fullName} trong Nhóm Telegram Ban Quản Lý</strong>.
+                    Tin nhắn sẽ được <strong className="text-emerald-400">bắn trực tiếp 1-1</strong> về Telegram cá nhân (Chat ID: <span className="font-mono text-white font-bold">{selectedTenant.telegramChatId}</span>) và <strong className="text-blue-400">đồng thời nhắc đích danh tên {selectedTenant.fullName} trong Nhóm Telegram Ban Quản Lý</strong>.
                   </>
                 ) : (
                   <>
-                    ℹ️ Khách chưa liên kết Telegram cá nhân. Thông báo sẽ gửi qua <strong className="text-white">Chuông Web</strong>, <strong className="text-white">Web Push</strong> và <strong className="text-blue-400">luôn tự động nhắc đích danh tên khách thuê {selectedTenant.fullName} trong Nhóm Telegram Ban Quản Lý</strong>.
+                     Khách chưa liên kết Telegram cá nhân. Thông báo sẽ gửi qua <strong className="text-white">Chuông Web</strong>, <strong className="text-white">Web Push</strong> và <strong className="text-blue-400">luôn tự động nhắc đích danh tên khách thuê {selectedTenant.fullName} trong Nhóm Telegram Ban Quản Lý</strong>.
                   </>
                 )}
               </p>

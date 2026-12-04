@@ -233,7 +233,7 @@ const RoomDetailPage = () => {
               <h1 className="text-3xl md:text-4xl font-black text-white leading-tight uppercase tracking-tight">
                 Phòng {room.roomNumber}
               </h1>
-              <span className="px-3 py-1 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+              <span className="px-3 py-1 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 light:bg-blue-100 light:text-blue-700 light:border-blue-300">
                 {room.roomType || 'Phòng đơn'}
               </span>
               <StatusBadge entity="room" value={room.status} />

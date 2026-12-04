@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } f
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { User, LogOut, ShieldCheck, Home as HomeIcon, DoorOpen, Menu, X } from 'lucide-react';
 import NotificationDropdown from './components/Common/NotificationDropdown';
+import { resolveImageUrl } from './api/client';
 import { ThemeProvider } from './context/ThemeContext';
 import ThemeToggle from './components/Common/ThemeToggle';
 
@@ -150,10 +151,27 @@ const Header = () => {
                   </Link>
                 );
               })}
-              <div className="hidden lg:block text-left">
-                <p className="text-[10px] text-slate-400 font-semibold leading-none">Xin chào,</p>
-                <p className="text-xs font-bold max-w-[100px] truncate mt-0.5">{user.fullName}</p>
-              </div>
+              <Link
+                to="/tai-khoan"
+                className="hidden lg:flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-slate-800 transition-colors"
+                title="Tài khoản và bảo mật"
+              >
+                <div className="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/30 flex items-center justify-center overflow-hidden shrink-0">
+                  {user.avatarUrl ? (
+                    <img
+                      src={resolveImageUrl(user.avatarUrl)}
+                      alt={user.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4 text-orange-400" />
+                  )}
+                </div>
+                <div className="text-left">
+                  <p className="text-[10px] text-slate-400 font-semibold leading-none">Xin chào,</p>
+                  <p className="text-xs font-bold max-w-[110px] truncate mt-0.5">{user.fullName}</p>
+                </div>
+              </Link>
               <button
                 onClick={logout}
                 className="p-2 hover:bg-red-500/10 text-slate-400 hover:text-red-400 rounded-full transition-all cursor-pointer"

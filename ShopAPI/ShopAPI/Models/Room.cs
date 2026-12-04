@@ -38,6 +38,8 @@ namespace ShopAPI.Models
         public string? Description { get; set; }
         public string? ImageUrl { get; set; }
 
+        public bool ShowOnHome { get; set; } = false;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public List<Contract> Contracts { get; set; } = new();

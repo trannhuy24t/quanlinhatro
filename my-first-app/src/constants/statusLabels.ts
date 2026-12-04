@@ -13,13 +13,13 @@ export interface StatusMeta {
 // Class Tailwind phải viết literal đầy đủ (không ghép chuỗi động) để JIT scan thấy được,
 // dùng chung 1 bảng màu badge dạng bg-{color}-500/10 text-{color}-400 border-{color}-500/20
 // đã dùng sẵn trong toàn bộ trang hiện có (Dashboard, OrderManager...).
-const GREEN = 'bg-green-500/10 text-green-400 border-green-500/20';
-const BLUE = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
-const AMBER = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-const ORANGE = 'bg-orange-500/10 text-orange-400 border-orange-500/20';
-const RED = 'bg-red-500/10 text-red-400 border-red-500/20';
-const SLATE = 'bg-slate-500/10 text-slate-400 border-slate-500/20';
-const PURPLE = 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+const GREEN = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 light:bg-emerald-100 light:text-emerald-800 light:border-emerald-300';
+const BLUE = 'bg-blue-500/15 text-blue-400 border-blue-500/30 light:bg-blue-100 light:text-blue-700 light:border-blue-300';
+const AMBER = 'bg-amber-500/15 text-amber-400 border-amber-500/30 light:bg-amber-100 light:text-amber-800 light:border-amber-300';
+const ORANGE = 'bg-orange-500/15 text-orange-400 border-orange-500/30 light:bg-orange-100 light:text-orange-700 light:border-orange-300';
+const RED = 'bg-red-500/15 text-red-400 border-red-500/30 light:bg-red-100 light:text-red-700 light:border-red-300';
+const SLATE = 'bg-slate-500/15 text-slate-300 border-slate-500/30 light:bg-slate-200 light:text-slate-700 light:border-slate-300';
+const PURPLE = 'bg-purple-500/15 text-purple-400 border-purple-500/30 light:bg-purple-100 light:text-purple-700 light:border-purple-300';
 
 const roomStatusMap: Record<RoomStatus, StatusMeta> = {
   Trong: { label: 'Trống', className: GREEN },

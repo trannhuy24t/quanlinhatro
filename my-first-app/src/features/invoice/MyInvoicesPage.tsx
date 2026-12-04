@@ -223,79 +223,78 @@ const MyInvoicesPage = () => {
             });
 
             return (
-            <div
-              key={inv.id}
-              id={`invoice-${inv.id}`}
-              className={`bg-slate-900 p-5 sm:p-6 rounded-2xl border ${
-                isDueSoon ? 'border-amber-500/40 ring-1 ring-amber-500/10' : 'border-slate-850'
-              }`}
-            >
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <h4 className="font-bold text-white text-sm sm:text-base">
-                      Phòng {inv.roomNumber} — Kỳ {inv.month}/{inv.year}
-                    </h4>
-                    <StatusBadge entity="invoiceType" value={inv.type} />
-                    <StatusBadge entity="invoiceStatus" value={inv.status} />
-                    {isDueSoon && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded border bg-amber-500/10 text-amber-400 border-amber-500/20">
-                        <Clock size={10} /> {daysUntilDue === 0 ? 'Đến hạn hôm nay' : `Sắp đến hạn — còn ${daysUntilDue} ngày`}
-                      </span>
+              <div
+                key={inv.id}
+                id={`invoice-${inv.id}`}
+                className={`bg-slate-900 p-5 sm:p-6 rounded-2xl border ${isDueSoon ? 'border-amber-500/40 ring-1 ring-amber-500/10' : 'border-slate-850'
+                  }`}
+              >
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                      <h4 className="font-bold text-white text-sm sm:text-base">
+                        Phòng {inv.roomNumber} — Kỳ {inv.month}/{inv.year}
+                      </h4>
+                      <StatusBadge entity="invoiceType" value={inv.type} />
+                      <StatusBadge entity="invoiceStatus" value={inv.status} />
+                      {isDueSoon && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded border bg-amber-500/10 text-amber-400 border-amber-500/20">
+                          <Clock size={10} /> {daysUntilDue === 0 ? 'Đến hạn hôm nay' : `Sắp đến hạn — còn ${daysUntilDue} ngày`}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 font-medium">Hạn thanh toán: {formatDate(inv.dueDate)}</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-500 block font-semibold">Tổng tiền</span>
+                      <span className="text-lg font-extrabold text-orange-500">{formatPrice(inv.totalAmount)}</span>
+                    </div>
+                    {(inv.status === 'ChuaThanhToan' || inv.status === 'QuaHan') && (
+                      <button
+                        onClick={() => handleShowQr(inv)}
+                        className="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
+                      >
+                        <QrCode size={14} /> Thanh toán QR
+                      </button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">Hạn thanh toán: {formatDate(inv.dueDate)}</p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <span className="text-[10px] text-slate-500 block font-semibold">Tổng tiền</span>
-                    <span className="text-lg font-extrabold text-orange-500">{formatPrice(inv.totalAmount)}</span>
+
+                {(hasElectricReadings || hasWaterReadings) && (
+                  <div className="mt-4 pt-4 border-t border-slate-850 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {hasElectricReadings && (
+                      <div className="text-xs bg-slate-950/50 rounded-xl p-3 border border-slate-850">
+                        <span className="text-slate-500 block mb-1">Tiền điện</span>
+                        <span className="text-slate-400">
+                          Chỉ số {inv.electricOldReading} → {inv.electricNewReading} ({inv.electricUsage} kWh) × {formatPrice(inv.electricUnitPrice)}
+                        </span>
+                        <div className="text-slate-200 font-bold mt-1">{formatPrice(inv.electricUsage * inv.electricUnitPrice)}</div>
+                      </div>
+                    )}
+                    {hasWaterReadings && (
+                      <div className="text-xs bg-slate-950/50 rounded-xl p-3 border border-slate-850">
+                        <span className="text-slate-500 block mb-1">Tiền nước</span>
+                        <span className="text-slate-400">
+                          Chỉ số {inv.waterOldReading} → {inv.waterNewReading} ({inv.waterUsage} m³) × {formatPrice(inv.waterUnitPrice)}
+                        </span>
+                        <div className="text-slate-200 font-bold mt-1">{formatPrice(inv.waterUsage * inv.waterUnitPrice)}</div>
+                      </div>
+                    )}
                   </div>
-                  {(inv.status === 'ChuaThanhToan' || inv.status === 'QuaHan') && (
-                    <button
-                      onClick={() => handleShowQr(inv)}
-                      className="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
-                    >
-                      <QrCode size={14} /> Thanh toán QR
-                    </button>
-                  )}
-                </div>
+                )}
+
+                {otherItems.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-slate-850 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {otherItems.map((item, idx) => (
+                      <div key={idx} className="text-xs">
+                        <span className="text-slate-500 block">{item.itemName}</span>
+                        <span className="text-slate-300 font-semibold">{formatPrice(item.amount)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {(hasElectricReadings || hasWaterReadings) && (
-                <div className="mt-4 pt-4 border-t border-slate-850 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {hasElectricReadings && (
-                    <div className="text-xs bg-slate-950/50 rounded-xl p-3 border border-slate-850">
-                      <span className="text-slate-500 block mb-1">Tiền điện</span>
-                      <span className="text-slate-400">
-                        Chỉ số {inv.electricOldReading} → {inv.electricNewReading} ({inv.electricUsage} kWh) × {formatPrice(inv.electricUnitPrice)}
-                      </span>
-                      <div className="text-slate-200 font-bold mt-1">{formatPrice(inv.electricUsage * inv.electricUnitPrice)}</div>
-                    </div>
-                  )}
-                  {hasWaterReadings && (
-                    <div className="text-xs bg-slate-950/50 rounded-xl p-3 border border-slate-850">
-                      <span className="text-slate-500 block mb-1">Tiền nước</span>
-                      <span className="text-slate-400">
-                        Chỉ số {inv.waterOldReading} → {inv.waterNewReading} ({inv.waterUsage} m³) × {formatPrice(inv.waterUnitPrice)}
-                      </span>
-                      <div className="text-slate-200 font-bold mt-1">{formatPrice(inv.waterUsage * inv.waterUnitPrice)}</div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {otherItems.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-slate-850 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {otherItems.map((item, idx) => (
-                    <div key={idx} className="text-xs">
-                      <span className="text-slate-500 block">{item.itemName}</span>
-                      <span className="text-slate-300 font-semibold">{formatPrice(item.amount)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
             );
           })}
         </div>

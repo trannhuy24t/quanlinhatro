@@ -203,186 +203,181 @@ const RoomListPage = () => {
   }, [rooms, selectedBuildingId, selectedRoomType, selectedAmenities, searchTerm, minPrice, maxPrice, minArea, sortBy]);
 
   return (
-    <div className="container mx-auto px-4 pt-4 pb-12 max-w-7xl">
-      {/* CỤM TÌM KIẾM & BỘ LỌC CỐ ĐỊNH KHI CUỘN */}
-      <div className="sticky top-[72px] z-30 bg-slate-950/95 backdrop-blur-md pt-2 pb-3 mb-6 space-y-3 -mx-4 px-4 border-b border-slate-900/80 shadow-xl shadow-black/20">
-        {/* KHUNG TÌM KIẾM CHÍNH VÀ BỘ LỌC NÂNG CAO */}
-      <div className="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
-        {/* Hàng tìm kiếm + Sắp xếp + Nút mở bộ lọc nâng cao */}
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Tìm theo số phòng, tòa nhà, địa chỉ, loại phòng, đồ dùng..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-10 py-2.5 sm:py-3 bg-slate-950 border border-slate-800 rounded-2xl text-sm focus:outline-none focus:border-orange-500 text-slate-100 placeholder-slate-500 transition-colors"
-            />
-            {searchTerm && (
+    <div className="w-full pb-12">
+      {/* THANH TÌM KIẾM & BỘ LỌC TRÊN 1 HÀNG */}
+      <div className="w-full bg-slate-900 border-b border-slate-800">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-3.5">
+          <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            {/* Cụm trái: Ô tìm kiếm tự co giãn vừa đủ chỗ + Bộ lọc Tòa nhà dạng Select */}
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Tìm theo số phòng, tòa nhà, địa chỉ, loại phòng, đồ dùng..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-9 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-orange-500 text-slate-100 placeholder-slate-500 transition-colors"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 cursor-pointer"
+                    title="Xóa tìm kiếm"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              {buildingOptions.length > 0 && (
+                <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl w-full sm:w-64 shrink-0">
+                  <Building2 size={16} className="text-slate-400 shrink-0" />
+                  <select
+                    aria-label="Lọc theo tòa nhà"
+                    value={selectedBuildingId === 'all' ? 'all' : String(selectedBuildingId)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedBuildingId(val === 'all' ? 'all' : Number(val));
+                    }}
+                    className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-300 focus:outline-none border-none pr-2 cursor-pointer truncate"
+                  >
+                    <option value="all" className="bg-slate-950 text-slate-200">
+                      Tất cả tòa nhà
+                    </option>
+                    {buildingOptions.map((b) => (
+                      <option key={b.id} value={b.id} className="bg-slate-950 text-slate-200">
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Cụm phải: Sắp xếp + Bộ lọc nâng cao */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl shrink-0">
+                <ArrowUpDown size={16} className="text-slate-400 shrink-0" />
+                <select
+                  aria-label="Sắp xếp phòng"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="bg-transparent text-xs sm:text-sm font-semibold text-slate-300 focus:outline-none border-none pr-4 cursor-pointer"
+                >
+                  <option value="newest" className="bg-slate-950 text-slate-200">Mới nhất</option>
+                  <option value="price-asc" className="bg-slate-950 text-slate-200">Giá: Thấp đến Cao</option>
+                  <option value="price-desc" className="bg-slate-950 text-slate-200">Giá: Cao đến Thấp</option>
+                </select>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 cursor-pointer"
-                title="Xóa tìm kiếm"
+                onClick={() => setIsDrawerOpen(true)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap border ${
+                  activeAdvancedCount > 0
+                    ? 'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/20'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                }`}
               >
-                <X size={16} />
+                <SlidersHorizontal size={16} />
+                <span>Bộ lọc nâng cao</span>
+                {activeAdvancedCount > 0 && (
+                  <span className="w-5 h-5 rounded-full bg-white text-orange-600 text-xs font-black flex items-center justify-center">
+                    {activeAdvancedCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* NỘI DUNG DANH SÁCH PHÒNG TRẢI RỘNG */}
+      <div className="w-full px-4 sm:px-8 lg:px-12 pt-5 space-y-5">
+        {/* THANH TỔNG HỢP TIÊU CHÍ ĐANG LỌC & GIÁ ĐIỆN/NƯỚC */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold text-slate-300">
+              Tìm thấy <strong className="text-orange-400 font-black text-base">{filteredRooms.length}</strong> phòng phù hợp
+            </span>
+
+            {/* Các tags tiêu chí đang lọc */}
+            {selectedBuildingId !== 'all' && (
+              <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
+                Tòa: {buildingOptions.find((b) => b.id === selectedBuildingId)?.name}
+                <button onClick={() => setSelectedBuildingId('all')} className="hover:text-red-400 ml-1 cursor-pointer">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+
+            {selectedRoomType !== 'all' && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-500/15 border border-blue-500/30 text-blue-300 light:bg-blue-100 light:border-blue-300 light:text-blue-700 px-2.5 py-1 rounded-lg">
+                {selectedRoomType}
+                <button onClick={() => setSelectedRoomType('all')} className="hover:text-red-500 ml-1 cursor-pointer">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+
+            {selectedAmenities.map((amenity) => (
+              <span key={amenity} className="inline-flex items-center gap-1 text-xs font-semibold bg-orange-500/15 border border-orange-500/30 text-orange-300 light:bg-orange-100 light:border-orange-300 light:text-orange-700 px-2.5 py-1 rounded-lg">
+                ✓ {amenity}
+                <button onClick={() => toggleAmenity(amenity)} className="hover:text-red-500 ml-1 cursor-pointer">
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+
+            {(minPrice || maxPrice) && (
+              <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
+                Giá: {minPrice ? `${Number(minPrice) / 1000000}tr` : '0'} - {maxPrice ? `${Number(maxPrice) / 1000000}tr` : '∞'}
+                <button
+                  onClick={() => {
+                    setMinPrice('');
+                    setMaxPrice('');
+                  }}
+                  className="hover:text-red-400 ml-1 cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+
+            {minArea && (
+              <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
+                ≥ {minArea} m²
+                <button onClick={() => setMinArea('')} className="hover:text-red-400 ml-1 cursor-pointer">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                onClick={handleResetFilters}
+                className="text-xs text-orange-400 hover:text-orange-300 font-semibold ml-1 cursor-pointer"
+              >
+                Xóa tất cả bộ lọc
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Sắp xếp */}
-            <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-2.5 sm:py-3 rounded-2xl shrink-0">
-              <ArrowUpDown size={16} className="text-slate-400 shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="bg-transparent text-xs sm:text-sm font-semibold text-slate-300 focus:outline-none border-none pr-4 cursor-pointer"
-              >
-                <option value="newest" className="bg-slate-950 text-slate-200">Mới nhất</option>
-                <option value="price-asc" className="bg-slate-950 text-slate-200">Giá: Thấp đến Cao</option>
-                <option value="price-desc" className="bg-slate-950 text-slate-200">Giá: Cao đến Thấp</option>
-              </select>
+          {/* Giá điện/nước tham khảo */}
+          {publicRates && (publicRates.electricUnitPrice > 0 || publicRates.waterUnitPrice > 0) && (
+            <div className="bg-slate-900/60 border border-slate-850 text-slate-400 text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 shrink-0">
+              <Zap size={14} className="text-orange-500 shrink-0" />
+              <span>
+                Ước tính giá điện/nước:{' '}
+                <span className="text-orange-400">{formatPrice(publicRates.electricUnitPrice)}/kWh</span>,{' '}
+                <span className="text-orange-400">{formatPrice(publicRates.waterUnitPrice)}/m³</span>{' '}
+                <span className="text-slate-500 font-medium hidden sm:inline">(theo giá chung hiện hành, có thể thay đổi khi ký hợp đồng)</span>
+              </span>
             </div>
-
-            {/* Nút mở Drawer Bộ lọc nâng cao */}
-            <button
-              type="button"
-              onClick={() => setIsDrawerOpen(true)}
-              className={`flex items-center gap-2 px-4 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap border ${
-                activeAdvancedCount > 0
-                  ? 'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/20'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
-              }`}
-            >
-              <SlidersHorizontal size={16} />
-              <span>Bộ lọc nâng cao</span>
-              {activeAdvancedCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-white text-orange-600 text-xs font-black flex items-center justify-center">
-                  {activeAdvancedCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-                {/* Nút chọn nhanh Tòa nhà trên thanh tìm kiếm */}
-        {buildingOptions.length > 0 && (
-          <div className="flex items-center gap-2 pt-2.5 border-t border-slate-850 overflow-x-auto">
-            <Building2 size={15} className="text-slate-500 shrink-0" />
-            <button
-              type="button"
-              onClick={() => setSelectedBuildingId('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                selectedBuildingId === 'all'
-                  ? 'bg-orange-500 text-white'
-                  : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
-              }`}
-            >
-              Tất cả tòa nhà
-            </button>
-            {buildingOptions.map((b) => (
-              <button
-                type="button"
-                key={b.id}
-                onClick={() => setSelectedBuildingId(b.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedBuildingId === b.id
-                    ? 'bg-orange-500 text-white'
-                    : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
-                }`}
-              >
-                {b.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-        {/* THANH TỔNG HỢP TIÊU CHÍ ĐANG LỌC & SỐ LƯỢNG KẾT QUẢ */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-semibold text-slate-300">
-            Tìm thấy <strong className="text-orange-400 font-black text-base">{filteredRooms.length}</strong> phòng phù hợp
-          </span>
-
-          {/* Các tags tiêu chí đang lọc */}
-          {selectedBuildingId !== 'all' && (
-            <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
-              Tòa: {buildingOptions.find((b) => b.id === selectedBuildingId)?.name}
-              <button onClick={() => setSelectedBuildingId('all')} className="hover:text-red-400 ml-1 cursor-pointer">
-                <X size={12} />
-              </button>
-            </span>
-          )}
-
-          {selectedRoomType !== 'all' && (
-            <span className="inline-flex items-center gap-1 text-xs bg-blue-500/10 border border-blue-500/20 text-blue-300 px-2.5 py-1 rounded-lg">
-              {selectedRoomType}
-              <button onClick={() => setSelectedRoomType('all')} className="hover:text-red-400 ml-1 cursor-pointer">
-                <X size={12} />
-              </button>
-            </span>
-          )}
-
-          {selectedAmenities.map((amenity) => (
-            <span key={amenity} className="inline-flex items-center gap-1 text-xs bg-orange-500/10 border border-orange-500/30 text-orange-300 px-2.5 py-1 rounded-lg">
-              ✓ {amenity}
-              <button onClick={() => toggleAmenity(amenity)} className="hover:text-red-400 ml-1 cursor-pointer">
-                <X size={12} />
-              </button>
-            </span>
-          ))}
-
-          {(minPrice || maxPrice) && (
-            <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
-              Giá: {minPrice ? `${Number(minPrice) / 1000000}tr` : '0'} - {maxPrice ? `${Number(maxPrice) / 1000000}tr` : '∞'}
-              <button
-                onClick={() => {
-                  setMinPrice('');
-                  setMaxPrice('');
-                }}
-                className="hover:text-red-400 ml-1 cursor-pointer"
-              >
-                <X size={12} />
-              </button>
-            </span>
-          )}
-
-          {minArea && (
-            <span className="inline-flex items-center gap-1 text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">
-              ≥ {minArea} m²
-              <button onClick={() => setMinArea('')} className="hover:text-red-400 ml-1 cursor-pointer">
-                <X size={12} />
-              </button>
-            </span>
           )}
         </div>
-
-        {hasActiveFilters && (
-          <button
-            onClick={handleResetFilters}
-            className="text-xs text-orange-400 hover:text-orange-300 font-semibold self-start sm:self-auto cursor-pointer"
-          >
-            Xóa tất cả bộ lọc
-          </button>
-        )}
-      </div>
-
-        {/* Giá điện/nước tham khảo */}
-      {publicRates && (publicRates.electricUnitPrice > 0 || publicRates.waterUnitPrice > 0) && (
-        <div className="bg-slate-900/40 border border-slate-850 text-slate-400 text-xs font-semibold px-3.5 py-2.5 rounded-2xl flex items-center gap-2">
-          <Zap size={14} className="text-orange-500 shrink-0 mt-0.5" />
-          <span>
-            Ước tính giá điện/nước:{' '}
-            <span className="text-orange-400">{formatPrice(publicRates.electricUnitPrice)}/kWh</span>,{' '}
-            <span className="text-orange-400">{formatPrice(publicRates.waterUnitPrice)}/m³</span>{' '}
-            <span className="text-slate-500 font-medium">(theo giá chung hiện hành, có thể thay đổi khi ký hợp đồng)</span>
-          </span>
-        </div>
-      )}
-      </div>
 
       {/* DRAWER BỘ LỌC NÂNG CAO */}
       {isDrawerOpen && (
@@ -704,7 +699,7 @@ const RoomListPage = () => {
 
       {/* Lưới phòng */}
       {!loading && !error && filteredRooms.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredRooms.map((room) => (
             <Link
               key={room.id}
@@ -731,7 +726,7 @@ const RoomListPage = () => {
                     <h3 className="font-bold text-slate-100 group-hover:text-orange-500 text-base leading-snug transition-colors">
                       Phòng {room.roomNumber}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/25">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 light:bg-blue-100 light:text-blue-700 light:border-blue-300">
                       {room.roomType || 'Phòng đơn'}
                     </span>
                   </div>
@@ -779,6 +774,7 @@ const RoomListPage = () => {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -16,6 +16,8 @@ namespace ShopAPI.Interfaces
 
         bool UpdateStatus(UpdateRoomStatusDto dto);
 
+        bool UpdateShowOnHome(int id, bool showOnHome);
+
         bool Delete(int id);
 
         List<RoomMediaDto>? AddMedia(int roomId, List<RoomMediaInputDto> items);

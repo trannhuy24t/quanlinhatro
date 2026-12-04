@@ -33,6 +33,7 @@ namespace ShopAPI.DTOs
         public string? ImageUrl { get; set; }
         public string? Image { get; set; }
         public List<string> Images { get; set; } = new();
+        public bool ShowOnHome { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<RoomMediaDto> Media { get; set; } = new();
 
